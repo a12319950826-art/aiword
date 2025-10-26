@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI智能单词学习系统</title>
+  <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+      
+      body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          min-height: 100vh;
+          padding: 20px;
+      }
+      
+      .container {
+          max-width: 1200px;
+          margin: 0 auto;
+          background: white;
+          border-radius: 20px;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+          overflow: hidden;
+      }
+      
+      .header {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 30px;
+          text-align: center;
+      }
+      
+      .header h1 {
+          font-size: 2.5em;
+          margin-bottom: 10px;
+      }
+      
+      .tabs {
+          display: flex;
+          background: #f8f9fa;
+          border-bottom: 2px solid #dee2e6;
+      }
+      
+      .tab {
+          flex: 1;
+          padding: 15px;
+          text-align: center;
+          cursor: pointer;
+          background: #f8f9fa;
+          border: none;
+          font-size: 16px;
+          transition: all 0.3s;
+      }
+      
+      .tab:hover {
+          background: #e9ecef;
+      }
+      
+      .tab.active {
+          background: white;
+          color: #667eea;
+          font-weight: bold;
+      }
+      
+      .content {
+          padding: 30px;
+      }
+      
+      .tab-content {
+          display: none;
+      }
+      
+      .tab-content.active {
+          display: block;
+          animation: fadeIn 0.3s;
+      }
+      
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .form-group {
+          margin-bottom: 20px;
+      }
+      
+      label {
+          display: block;
+          margin-bottom: 8px;
+          font-weight: 600;
+          color: #333;
+      }
+      
+      input[type="text"], input[type="password"], textarea, select {
+          width: 100%;
+          padding: 12px;
+          border: 2px solid #dee2e6;
+          border-radius: 8px;
+          font-size: 14px;
+          transition: border-color 0.3s;
+      }
+      
+      input:focus, textarea:focus, select:focus {
+          outline: none;
+          border-color: #667eea;
+      }
+      
+      .btn {
+          padding: 12px 30px;
+          border: none;
+          border-radius: 8px;
+          font-size: 16px;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-weight: 600;
+      }
+      
+      .btn-primary {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+      }
+      
+      .btn-primary:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+      
+      .btn-success {
+          background: #28a745;
+          color: white;
+      }
+      
+      .btn-danger {
+          background: #dc3545;
+          color: white;
+      }
+      
+      .btn-secondary {
+          background: #6c757d;
+          color: white;
+      }
+      
+      .stats {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 20px;
+          margin-bottom: 30px;
+      }
+      
+      .stat-card {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 20px;
+          border-radius: 12px;
+          text-align: center;
+      }
+      
+      .stat-card h3 {
+          font-size: 2em;
+          margin-bottom: 5px;
+      }
+      
+      .stat-card p {
+          opacity: 0.9;
+      }
+      
+      .word-card {
+          background: white;
+          border: 3px solid #667eea;
+          border-radius: 20px;
+          padding: 50px;
+          text-align: center;
+          margin: 30px 0;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      }
+      
+      .word-card h2 {
+          font-size: 3em;
+          color: #667eea;
+          margin-bottom: 30px;
+      }
+      
+      .phrase-item {
+          background: #f8f9fa;
+          padding: 20px;
+          border-radius: 12px;
+          margin: 15px 0;
+          text-align: left;
+      }
+      
+      .phrase-en {
+          font-size: 1.2em;
+          margin-bottom: 10px;
+          color: #333;
+      }
+      
+      .phrase-en .highlight {
+          color: #667eea;
+          font-weight: bold;
+          background: #e7e9fc;
+          padding: 2px 6px;
+          border-radius: 4px;
+      }
+      
+      .phrase-cn {
+          color: #666;
+          cursor: pointer;
+          user-select: none;
+      }
+      
+      .phrase-cn.hidden {
+          color: transparent;
+          text-shadow: 0 0 10px rgba(0,0,0,0.3);
+      }
+      
+      .action-buttons {
+          display: flex;
+          gap: 20px;
+          justify-content: center;
+          margin-top: 30px;
+      }
+      
+      .word-list {
+          max-height: 500px;
+          overflow-y: auto;
+          border: 2px solid #dee2e6;
+          border-radius: 12px;
+          padding: 15px;
+      }
+      
+      .word-item {
+          display: flex;
+          align-items: center;
+          padding: 12px;
+          border-bottom: 1px solid #e9ecef;
+          transition: background 0.2s;
+      }
+      
+      .word-item:hover {
+          background: #f8f9fa;
+      }
+      
+      .word-item input[type="checkbox"] {
+          width: 20px;
+          height: 20px;
+          margin-right: 15px;
+          cursor: pointer;
+      }
+      
+      .word-item-content {
+          flex: 1;
+      }
+      
+      .word-item-word {
+          font-weight: 600;
+          color: #667eea;
+          margin-right: 10px;
+      }
+      
+      .word-item-errors {
+          background: #dc3545;
+          color: white;
+          padding: 2px 8px;
+          border-radius: 12px;
+          font-size: 12px;
+      }
+      
+      .success-msg, .error-msg {
+          padding: 15px;
+          border-radius: 8px;
+          margin: 15px 0;
+      }
+      
+      .success-msg {
+          background: #d4edda;
+          color: #155724;
+          border: 1px solid #c3e6cb;
+      }
+      
+      .error-msg {
+          background: #f8d7da;
+          color: #721c24;
+          border: 1px solid #f5c6cb;
+      }
+      
+      .loading {
+          text-align: center;
+          padding: 30px;
+          color: #667eea;
+      }
+      
+      .spinner {
+          border: 4px solid #f3f3f3;
+          border-top: 4px solid #667eea;
+          border-radius: 50%;
+          width: 40px;
+          height: 40px;
+          animation: spin 1s linear infinite;
+          margin: 20px auto;
+      }
+      
+      @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+      }
+      
+      .progress-bar {
+          width: 100%;
+          height: 30px;
+          background: #e9ecef;
+          border-radius: 15px;
+          overflow: hidden;
+          margin: 20px 0;
+      }
+      
+      .progress-fill {
+          height: 100%;
+          background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+          transition: width 0.3s;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: 600;
+      }
+      
+      .article-output {
+          background: #f8f9fa;
+          padding: 30px;
+          border-radius: 12px;
+          margin-top: 20px;
+          white-space: pre-wrap;
+          line-height: 1.8;
+          font-size: 16px;
+      }
+      
+      /* ============ 图片记忆模式样式 ============ */
+      
+      .image-card {
+          background: white;
+          border: 3px solid #667eea;
+          border-radius: 20px;
+          padding: 30px;
+          text-align: center;
+          margin: 20px 0;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      }
+      
+      .image-card h2 {
+          font-size: 3em;
+          color: #667eea;
+          margin-bottom: 20px;
+      }
+      
+      .iframe-container {
+          width: 100%;
+          height: 600px;
+          border: 3px solid #667eea;
+          border-radius: 15px;
+          overflow: hidden;
+          background: white;
+          position: relative;
+          margin: 20px 0;
+      }
+      
+      .iframe-container iframe {
+          width: 100%;
+          height: 100%;
+          border: none;
+      }
+      
+      .iframe-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 10px 20px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          z-index: 10;
+      }
+      
+      .iframe-overlay .info {
+          font-weight: bold;
+          font-size: 1.1em;
+      }
+      
+      .iframe-overlay .hint {
+          font-size: 0.9em;
+          opacity: 0.9;
+      }
+      
+      .iframe-overlay a {
+          color: white;
+          text-decoration: underline;
+      }
+      
+      .search-engine-selector {
+          display: flex;
+          gap: 10px;
+          justify-content: center;
+          margin: 20px 0;
+          flex-wrap: wrap;
+      }
+      
+      .engine-btn {
+          padding: 10px 20px;
+          border: 2px solid #ddd;
+          border-radius: 8px;
+          background: white;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-weight: bold;
+          font-size: 14px;
+      }
+      
+      .engine-btn.active {
+          border-color: #667eea;
+          background: #667eea;
+          color: white;
+      }
+      
+      .engine-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+      }
+      
+      .image-counter {
+          font-size: 1.2em;
+          color: #6c757d;
+          margin-bottom: 15px;
+      }
+      
+      .image-controls {
+          display: flex;
+          justify-content: center;
+          gap: 15px;
+          margin-top: 20px;
+          flex-wrap: wrap;
+      }
+      
+      .image-controls .btn {
+          padding: 12px 30px;
+          font-size: 16px;
+      }
+      
+      /* ============ 响应式设计 ============ */
+      
+      /* 平板设备 (768px 以下) */
+      @media (max-width: 768px) {
+          body {
+              padding: 10px;
+          }
+          
+          .container {
+              border-radius: 15px;
+          }
+          
+          .header h1 {
+              font-size: 1.8em;
+          }
+          
+          .header {
+              padding: 20px;
+          }
+          
+          .tabs {
+              flex-wrap: wrap;
+          }
+          
+          .tab {
+              flex: 1 1 33.33%;
+              padding: 12px 8px;
+              font-size: 13px;
+              min-width: 90px;
+          }
+          
+          .content {
+              padding: 20px;
+          }
+          
+          .word-card {
+              padding: 30px 20px;
+          }
+          
+          .word-card h2 {
+              font-size: 2em;
+          }
+          
+          .image-card h2 {
+              font-size: 2em;
+          }
+          
+          .iframe-container {
+              height: 350px;
+          }
+          
+          .word-card .iframe-container {
+              height: 350px;
+          }
+          
+          .phrase-en {
+              font-size: 1.1em;
+          }
+          
+          .action-buttons {
+              flex-direction: row;
+              gap: 10px;
+          }
+          
+          .action-buttons .btn {
+              flex: 1;
+              padding: 14px;
+              font-size: 14px;
+          }
+          
+          .stats {
+              grid-template-columns: repeat(2, 1fr);
+              gap: 12px;
+          }
+          
+          .stat-card h3 {
+              font-size: 1.5em;
+          }
+          
+          .btn {
+              padding: 10px 16px;
+              font-size: 14px;
+          }
+          
+          /* 搜索引擎按钮 */
+          .search-engine-selector {
+              gap: 8px;
+          }
+          
+          .engine-btn {
+              padding: 8px 14px;
+              font-size: 13px;
+          }
+          
+          /* 关键词选择按钮 */
+          .btn-secondary {
+              padding: 6px 10px !important;
+              font-size: 12px !important;
+          }
+          
+          /* iframe overlay 文字 */
+          .iframe-overlay {
+              font-size: 13px;
+              padding: 8px 12px;
+              flex-direction: column;
+              gap: 5px;
+              align-items: flex-start;
+          }
+          
+          .iframe-overlay .info {
+              font-size: 13px;
+          }
+          
+          .iframe-overlay .hint {
+              font-size: 11px;
+          }
+          
+          /* 快捷键提示 */
+          kbd {
+              padding: 2px 4px !important;
+              font-size: 10px !important;
+          }
+          
+          /* 表单按钮在移动端堆叠 */
+          .form-group + div {
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+          }
+          
+          .form-group + div .btn {
+              width: 100%;
+              margin: 0 !important;
+          }
+          
+          /* 文章历史卡片 */
+          .article-card {
+              padding: 15px !important;
+          }
+          
+          .article-card h3 {
+              font-size: 1.1em;
+          }
+          
+          .article-card p {
+              font-size: 0.9em;
+          }
+      }
+      
+      /* 手机设备 (480px 以下) */
+      @media (max-width: 480px) {
+          body {
+              padding: 5px;
+          }
+          
+          .header h1 {
+              font-size: 1.4em;
+          }
+          
+          .header p {
+              font-size: 0.85em;
+          }
+          
+          .header {
+              padding: 15px;
+          }
+          
+          .tab {
+              flex: 1 1 33.33%;
+              padding: 10px 4px;
+              font-size: 11px;
+          }
+          
+          .content {
+              padding: 12px;
+          }
+          
+          .word-card {
+              padding: 20px 12px;
+              margin: 12px 0;
+          }
+          
+          .word-card h2 {
+              font-size: 1.6em;
+              margin-bottom: 15px;
+          }
+          
+          .image-card h2 {
+              font-size: 1.6em;
+          }
+          
+          /* 搜索引擎按钮 */
+          .engine-btn {
+              padding: 7px 10px;
+              font-size: 11px;
+              flex: 1;
+              min-width: 60px;
+          }
+          
+          .search-engine-selector {
+              gap: 5px;
+          }
+          
+          /* 关键词选择按钮更小 */
+          .btn-secondary {
+              padding: 5px 8px !important;
+              font-size: 11px !important;
+          }
+          
+          /* iframe 在移动端更矮 */
+          .iframe-container {
+              height: 280px !important;
+          }
+          
+          .word-card .iframe-container {
+              height: 280px !important;
+          }
+          
+          /* 移动端默认折叠图片区域 */
+          #imageSection {
+              display: none;
+          }
+          
+          /* 折叠图片按钮 */
+          button[onclick*="toggleImageSection"] {
+              font-size: 12px !important;
+              padding: 5px 10px !important;
+          }
+          
+          /* iframe overlay */
+          .iframe-overlay {
+              padding: 6px 10px;
+              font-size: 11px;
+          }
+          
+          .iframe-overlay .info {
+              font-size: 11px;
+          }
+          
+          .iframe-overlay .hint {
+              font-size: 10px;
+          }
+          
+          /* 快捷键提示区域 */
+          div[style*="background: #e3f2fd"] {
+              padding: 8px !important;
+              font-size: 10px !important;
+              margin: 8px 0 !important;
+          }
+          
+          kbd {
+              padding: 1px 3px !important;
+              font-size: 9px !important;
+          }
+          
+          /* 词组区域 */
+          .phrase-item {
+              padding: 12px;
+              margin: 8px 0;
+          }
+          
+          .phrase-en {
+              font-size: 1em;
+          }
+          
+          .phrase-cn {
+              font-size: 0.9em;
+          }
+          
+          /* 操作按钮 */
+          .action-buttons {
+              flex-direction: column;
+              gap: 10px;
+              margin-top: 20px;
+          }
+          
+          .action-buttons .btn {
+              width: 100%;
+              padding: 14px;
+              font-size: 15px;
+              font-weight: bold;
+          }
+          
+          /* 统计卡片 */
+          .stats {
+              grid-template-columns: 1fr 1fr;
+              gap: 8px;
+          }
+          
+          .stat-card {
+              padding: 12px;
+          }
+          
+          .stat-card h3 {
+              font-size: 1.2em;
+          }
+          
+          .stat-card p {
+              font-size: 0.8em;
+          }
+          
+          /* 说明文字区域 */
+          p[style*="background: #e7f3ff"] {
+              padding: 10px !important;
+              font-size: 12px !important;
+              margin-bottom: 12px !important;
+          }
+          
+          /* 关键词选择提示区域 */
+          div[style*="background: #fff3cd"] {
+              padding: 10px !important;
+              font-size: 11px !important;
+              margin-bottom: 10px !important;
+          }
+          
+          div[style*="background: #fff3cd"] strong {
+              font-size: 11px !important;
+          }
+          
+          div[style*="background: #fff3cd"] p {
+              font-size: 10px !important;
+              margin-top: 6px !important;
+          }
+          
+          /* 配置槽按钮在手机上堆叠 */
+          .form-group > div[style*="display: flex"] {
+              flex-direction: column !important;
+          }
+          
+          .form-group > div[style*="display: flex"] button {
+              width: 100% !important;
+              margin-bottom: 8px !important;
+          }
+          
+          /* 文章生成页面的快速选择按钮 */
+          div[style*="flex-wrap"] {
+              flex-wrap: wrap !important;
+          }
+          
+          div[style*="flex-wrap"] .btn {
+              font-size: 11px !important;
+              padding: 5px 8px !important;
+          }
+          
+          /* 选中单词计数 */
+          #selectedWordCount {
+              width: 100% !important;
+              margin-top: 10px !important;
+              text-align: center;
+              font-size: 13px !important;
+          }
+          
+          /* 单词列表 */
+          .word-list {
+              max-height: 350px;
+              padding: 10px;
+          }
+          
+          .word-item {
+              padding: 8px;
+              font-size: 13px;
+          }
+          
+          .word-item input[type="checkbox"] {
+              width: 18px;
+              height: 18px;
+              margin-right: 10px;
+          }
+          
+          .word-item-word {
+              font-size: 0.9em;
+          }
+          
+          .word-item-errors {
+              font-size: 11px;
+              padding: 2px 6px;
+          }
+          
+          /* 文章输出区域 */
+          .article-output {
+              padding: 15px;
+              font-size: 13px;
+              line-height: 1.6;
+          }
+          
+          /* 文章历史卡片 */
+          .article-card {
+              padding: 12px !important;
+              margin: 10px 0 !important;
+          }
+          
+          .article-card h3 {
+              font-size: 1em !important;
+              margin-bottom: 8px !important;
+          }
+          
+          .article-card p {
+              font-size: 0.85em !important;
+              line-height: 1.4 !important;
+          }
+          
+          .article-card button {
+              font-size: 11px !important;
+              padding: 5px 10px !important;
+          }
+          
+          /* 帮助文档折叠部分 */
+          details {
+              font-size: 0.85em;
+          }
+          
+          details summary {
+              padding: 8px;
+              font-size: 13px;
+          }
+          
+          /* API状态显示 */
+          div[style*="display: flex"][style*="justify-content: space-between"] {
+              flex-direction: column !important;
+              align-items: flex-start !important;
+          }
+          
+          div[style*="display: flex"][style*="justify-content: space-between"] button {
+              margin-top: 8px;
+              width: 100%;
+          }
+          
+          /* 输入框 */
+          input[type="text"], 
+          input[type="password"], 
+          textarea, 
+          select {
+              font-size: 14px;
+              padding: 10px;
+          }
+          
+          textarea {
+              min-height: 100px;
+          }
+          
+          /* 成功/错误消息 */
+          .success-msg, 
+          .error-msg {
+              padding: 12px;
+              font-size: 13px;
+              margin: 12px 0;
+          }
+          
+          /* 进度条 */
+          .progress-bar {
+              height: 25px;
+              margin: 15px 0;
+          }
+          
+          .progress-fill {
+              font-size: 12px;
+          }
+          
+          /* loading动画 */
+          .loading {
+              padding: 20px;
+              font-size: 14px;
+          }
+          
+          .spinner {
+              width: 35px;
+              height: 35px;
+          }
+      }
+      
+      /* 超小屏幕 (360px 以下) */
+      @media (max-width: 360px) {
+          body {
+              padding: 3px;
+          }
+          
+          .header {
+              padding: 12px;
+          }
+          
+          .header h1 {
+              font-size: 1.2em;
+          }
+          
+          .header p {
+              font-size: 0.75em;
+          }
+          
+          .tab {
+              font-size: 10px;
+              padding: 8px 2px;
+          }
+          
+          .content {
+              padding: 10px;
+          }
+          
+          .word-card {
+              padding: 15px 10px;
+          }
+          
+          .word-card h2 {
+              font-size: 1.4em;
+          }
+          
+          .image-card h2 {
+              font-size: 1.4em;
+          }
+          
+          .phrase-en {
+              font-size: 0.9em;
+          }
+          
+          .phrase-cn {
+              font-size: 0.85em;
+          }
+          
+          .phrase-item {
+              padding: 10px;
+              margin: 8px 0;
+          }
+          
+          /* 统计卡片单列显示 */
+          .stats {
+              grid-template-columns: 1fr;
+              gap: 8px;
+          }
+          
+          .stat-card {
+              padding: 10px;
+          }
+          
+          .stat-card h3 {
+              font-size: 1.1em;
+          }
+          
+          .stat-card p {
+              font-size: 0.75em;
+          }
+          
+          /* 按钮 */
+          .btn {
+              padding: 10px 15px;
+              font-size: 13px;
+          }
+          
+          .action-buttons .btn {
+              padding: 12px;
+              font-size: 14px;
+          }
+          
+          /* 搜索引擎按钮 */
+          .engine-btn {
+              padding: 6px 8px;
+              font-size: 10px;
+              min-width: 55px;
+          }
+          
+          /* 关键词按钮 */
+          .btn-secondary {
+              padding: 4px 6px !important;
+              font-size: 10px !important;
+          }
+          
+          /* iframe更小 */
+          .iframe-container {
+              height: 250px !important;
+          }
+          
+          .word-card .iframe-container {
+              height: 250px !important;
+          }
+          
+          /* 单词列表 */
+          .word-list {
+              max-height: 300px;
+              padding: 8px;
+          }
+          
+          .word-item {
+              padding: 6px;
+              font-size: 12px;
+          }
+          
+          .word-item input[type="checkbox"] {
+              width: 16px;
+              height: 16px;
+              margin-right: 8px;
+          }
+          
+          /* 输入框 */
+          input[type="text"], 
+          input[type="password"], 
+          textarea, 
+          select {
+              font-size: 13px;
+              padding: 8px;
+          }
+          
+          label {
+              font-size: 13px;
+          }
+          
+          /* 文章输出 */
+          .article-output {
+              padding: 12px;
+              font-size: 12px;
+          }
+          
+          /* 文章历史 */
+          .article-card {
+              padding: 10px !important;
+          }
+          
+          .article-card h3 {
+              font-size: 0.95em !important;
+          }
+          
+          .article-card p {
+              font-size: 0.8em !important;
+          }
+          
+          .article-card button {
+              font-size: 10px !important;
+              padding: 4px 8px !important;
+          }
+      }
+      
+      /* 横屏模式优化 */
+      @media (max-height: 500px) and (orientation: landscape) {
+          body {
+              padding: 5px;
+          }
+          
+          .header {
+              padding: 10px;
+          }
+          
+          .header h1 {
+              font-size: 1.3em;
+              margin-bottom: 5px;
+          }
+          
+          .header p {
+              font-size: 0.85em;
+          }
+          
+          .content {
+              padding: 10px;
+          }
+          
+          .word-card {
+              padding: 15px;
+              margin: 10px 0;
+          }
+          
+          .word-card h2 {
+              font-size: 1.5em;
+              margin-bottom: 15px;
+          }
+          
+          .iframe-container {
+              height: 300px !important;
+          }
+          
+          .word-card .iframe-container {
+              height: 300px !important;
+          }
+          
+          .phrase-item {
+              padding: 10px;
+              margin: 8px 0;
+          }
+          
+          .action-buttons {
+              margin-top: 15px;
+          }
+          
+          .stats {
+              gap: 10px;
+          }
+          
+          .stat-card {
+              padding: 12px;
+          }
+      }
+      
+      /* 大屏幕优化 (1200px 以上) */
+      @media (min-width: 1200px) {
+          .container {
+              max-width: 1400px;
+          }
+          
+          .word-card {
+              padding: 60px;
+          }
+          
+          .word-card h2 {
+              font-size: 3.5em;
+          }
+          
+          .phrase-en {
+              font-size: 1.3em;
+          }
+          
+          .iframe-container {
+              height: 700px;
+          }
+          
+          .word-card .iframe-container {
+              height: 600px;
+          }
+          
+          .stats {
+              grid-template-columns: repeat(4, 1fr);
+          }
+      }
+      
+      /* 触摸设备优化 */
+      @media (hover: none) and (pointer: coarse) {
+          .btn {
+              min-height: 44px;
+              min-width: 44px;
+          }
+          
+          .engine-btn {
+              min-height: 40px;
+              padding: 10px 15px;
+          }
+          
+          .tab {
+              min-height: 44px;
+          }
+          
+          .word-item input[type="checkbox"] {
+              width: 24px;
+              height: 24px;
+          }
+      }
+      
+      /* 打印样式优化 */
+      @media print {
+          body {
+              background: white;
+              padding: 0;
+          }
+          
+          .header {
+              background: white;
+              color: black;
+              border-bottom: 2px solid #000;
+          }
+          
+          .tabs,
+          .action-buttons,
+          button,
+          .btn {
+              display: none !important;
+          }
+          
+          .word-card,
+          .article-output {
+              border: 1px solid #000;
+              box-shadow: none;
+          }
+          
+          .iframe-container {
+              display: none;
+          }
+          
+          .tab-content {
+              display: block !important;
+          }
+      }
+  </style>
+</head>
+<body>
+  <div class="container">
+      <div class="header">
+          <h1>🎓 AI智能单词学习系统</h1>
+          <p>基于艾宾浩斯记忆曲线的智能学习助手</p>
+      </div>
+      
+      <div class="tabs">
+          <button class="tab active" onclick="switchTab('settings', this)">⚙️ API设置</button>
+          <button class="tab" onclick="switchTab('import', this)">📥 导入单词</button>
+          <button class="tab" onclick="switchTab('study', this)">📚 刷词模式</button>
+          <button class="tab" onclick="switchTab('article', this)">📝 生成文章</button>
+          <button class="tab" onclick="switchTab('history', this)">📚 文章历史</button>
+          <button class="tab" onclick="switchTab('stats', this)">📊 学习统计</button>
+      </div>
+      
+      <div class="content">
+          <!-- API设置 -->
+          <div id="settings" class="tab-content active">
+              <h2>API配置</h2>
+              <p style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #856404; border-left: 4px solid #ffc107;">
+                  💡 <strong>提示：</strong>可以配置多个API并快速切换使用。已为Moonshot和DeepSeek预设了密钥。<br><br>
+                  <strong>⚠️ 常见问题：</strong><br>
+                  • 如遇404错误，请检查API地址末尾是否正确（不同平台可能不同）<br>
+                  • Moonshot可能需要：<code>https://api.moonshot.cn/v1/chat/completions</code><br>
+                  • DeepSeek可能需要：<code>https://api.deepseek.com/chat/completions</code> 或 <code>https://api.deepseek.com/v1/chat/completions</code><br>
+                  • 建议先点击"测试连接"确认配置正确
+              </p>
+              
+              <!-- API配置槽选择 -->
+              <div class="form-group">
+                  <label>⚡ 选择配置槽（快速切换）</label>
+                  <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                      <button class="btn btn-primary" onclick="switchConfigSlot(1)" id="slot1Btn" style="flex: 1;">
+                          配置槽 1
+                      </button>
+                      <button class="btn btn-secondary" onclick="switchConfigSlot(2)" id="slot2Btn" style="flex: 1;">
+                          配置槽 2
+                      </button>
+                      <button class="btn btn-secondary" onclick="switchConfigSlot(3)" id="slot3Btn" style="flex: 1;">
+                          配置槽 3
+                      </button>
+                  </div>
+                  <div id="currentSlotInfo" style="padding: 10px; background: #e7f3ff; border-radius: 8px; margin-bottom: 15px; font-size: 14px;">
+                      当前使用：<strong id="activeSlotName">配置槽 1</strong>
+                  </div>
+              </div>
+              
+              <div class="form-group">
+                  <label>配置名称（自定义）</label>
+                  <input type="text" id="configName" placeholder="例如：我的OpenAI配置">
+              </div>
+              
+              <div class="form-group">
+                  <label>API提供商</label>
+                  <select id="apiProvider" onchange="onProviderChange()">
+                      <option value="openai">OpenAI</option>
+                      <option value="anthropic">Anthropic (Claude)</option>
+                      <option value="moonshot">Moonshot (月之暗面)</option>
+                      <option value="deepseek">DeepSeek</option>
+                      <option value="custom">自定义</option>
+                  </select>
+              </div>
+              <div class="form-group">
+                  <label>API地址</label>
+                  <input type="text" id="apiUrl" placeholder="https://api.openai.com/v1/chat/completions">
+              </div>
+              <div class="form-group">
+                  <label>API密钥</label>
+                  <input type="password" id="apiKey" placeholder="sk-...">
+              </div>
+              <div class="form-group">
+                  <label>模型名称</label>
+                  <input type="text" id="modelName" placeholder="gpt-3.5-turbo">
+              </div>
+              <div class="form-group">
+                  <label>每组单词数量</label>
+                  <input type="text" id="groupSize" value="30">
+              </div>
+              <div style="margin-bottom: 15px;">
+                  <button class="btn btn-primary" onclick="saveApiSettings()">💾 保存到当前配置槽</button>
+                  <button class="btn btn-success" onclick="testAPI()" style="margin-left: 10px;">🧪 测试连接</button>
+                  <button class="btn btn-danger" onclick="clearCurrentSlot()" style="margin-left: 10px;">🗑️ 清空当前配置槽</button>
+              </div>
+              <div id="settingsMsg"></div>
+              
+              <!-- API配置帮助 -->
+              <details style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6;">
+                  <summary style="cursor: pointer; font-weight: bold; color: #667eea;">📚 API配置参考（点击展开）</summary>
+                  <div style="margin-top: 15px; font-size: 14px; line-height: 1.8;">
+                      <h4>🌙 Moonshot (月之暗面)</h4>
+                      <p>
+                          • API地址: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 3px;">https://api.moonshot.cn/v1/chat/completions</code><br>
+                          • 常用模型: moonshot-v1-8k, moonshot-v1-32k, moonshot-v1-128k<br>
+                          • 官网: <a href="https://platform.moonshot.cn/" target="_blank">platform.moonshot.cn</a>
+                      </p>
+                      
+                      <h4>🔍 DeepSeek</h4>
+                      <p>
+                          • API地址（方式1）: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 3px;">https://api.deepseek.com/v1/chat/completions</code><br>
+                          • API地址（方式2）: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 3px;">https://api.deepseek.com/chat/completions</code><br>
+                          • 常用模型: deepseek-chat, deepseek-coder<br>
+                          • 官网: <a href="https://platform.deepseek.com/" target="_blank">platform.deepseek.com</a>
+                      </p>
+                      
+                      <h4>🤖 OpenAI</h4>
+                      <p>
+                          • API地址: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 3px;">https://api.openai.com/v1/chat/completions</code><br>
+                          • 常用模型: gpt-3.5-turbo, gpt-4, gpt-4-turbo<br>
+                          • 官网: <a href="https://platform.openai.com/" target="_blank">platform.openai.com</a>
+                      </p>
+                      
+                      <h4>💡 调试建议</h4>
+                      <ul>
+                          <li>遇到404错误：检查API地址是否完整正确</li>
+                          <li>遇到401错误：检查API密钥是否有效</li>
+                          <li>遇到429错误：API调用频率过高，请稍后重试</li>
+                          <li>使用浏览器F12查看控制台的详细错误信息</li>
+                      </ul>
+                  </div>
+              </details>
+          </div>
+          
+          <!-- 导入单词 -->
+          <div id="import" class="tab-content">
+              <h2>导入单词库</h2>
+              
+              <!-- 当前API状态 -->
+              <div id="importApiStatus" style="background: #d4edda; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #28a745; display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                      <strong>🔌 当前API：</strong><span id="importCurrentApi">未配置</span>
+                  </div>
+                  <button class="btn" style="padding: 6px 15px; background: white; color: #667eea; border: 2px solid #667eea;" onclick="switchTab('settings', this)">
+                      切换API
+                  </button>
+              </div>
+              
+              <p style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #004085; border-left: 4px solid #667eea;">
+                  📖 <strong>使用流程：</strong><br>
+                  1️⃣ 选择TXT文件并导入（自动去重）<br>
+                  2️⃣ 点击"生成词组短句"按钮（必须完成此步骤）<br>
+                  3️⃣ 进入"刷词模式"开始学习<br><br>
+                  💡 <strong>智能特性：</strong><br>
+                  • 重复导入同一单词会自动去重，不会重复添加<br>
+                  • 生成词组时会自动跳过已有词组的单词<br>
+                  • 每次只生成新导入单词的词组，节省API调用<br>
+                  • 生成过程中每组完成后立即保存，中途失败不会丢失数据
+              </p>
+              <div class="form-group">
+                  <label>选择TXT文件（每行一个单词）</label>
+                  <input type="file" id="wordFile" accept=".txt">
+              </div>
+              <div style="margin-bottom: 15px;">
+                  <button class="btn btn-primary" onclick="importWords()">📥 导入并去重</button>
+                  <button class="btn btn-success" onclick="generatePhrases()" style="margin-left: 10px;">🤖 生成词组短句</button>
+                  <button class="btn btn-danger" onclick="clearVocabulary()" style="margin-left: 10px;">🗑️ 清空词库</button>
+              </div>
+              <div id="importMsg"></div>
+              <div id="importProgress"></div>
+          </div>
+          
+          <!-- 刷词模式 -->
+          <div id="study" class="tab-content">
+              <h2>刷词模式（含图片记忆）</h2>
+              <p style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #004085; border-left: 4px solid #667eea;">
+                  💡 <strong>使用说明：</strong>学习词组的同时通过图片联想记忆<br>
+                  • 支持切换搜索引擎（Google、Bing、百度、Yandex、Pinterest）<br>
+                  • 快捷键：<kbd>空格/Enter</kbd> 新窗口打开图片 | <kbd>1-5</kbd> 切换搜索引擎
+              </p>
+              <div id="studyArea">
+                  <button class="btn btn-primary" onclick="startStudy()">🚀 开始学习</button>
+                  <div id="studyCard"></div>
+              </div>
+          </div>
+          
+          <!-- 生成文章 -->
+          <div id="article" class="tab-content">
+              <h2>AI生成文章</h2>
+              
+              <!-- 当前API状态 -->
+              <div id="articleApiStatus" style="background: #d4edda; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #28a745; display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                      <strong>🔌 当前API：</strong><span id="articleCurrentApi">未配置</span>
+                  </div>
+                  <button class="btn" style="padding: 6px 15px; background: white; color: #667eea; border: 2px solid #667eea;" onclick="switchTab('settings', this)">
+                      切换API
+                  </button>
+              </div>
+              
+              <p style="margin-bottom: 20px;">选择单词并输入提示词，让AI生成包含这些单词的文章</p>
+              
+              <!-- 快速选择按钮 -->
+              <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                  <div>
+                      <button class="btn btn-secondary" onclick="selectAllWords()" style="padding: 8px 15px; font-size: 14px; margin-right: 10px;">
+                          ✅ 全选
+                      </button>
+                      <button class="btn btn-secondary" onclick="deselectAllWords()" style="padding: 8px 15px; font-size: 14px; margin-right: 10px;">
+                          ❌ 取消全选
+                      </button>
+                      <button class="btn btn-secondary" onclick="invertSelection()" style="padding: 8px 15px; font-size: 14px; margin-right: 10px;">
+                          🔄 反选
+                      </button>
+                      <button class="btn btn-secondary" onclick="selectTopErrors(10)" style="padding: 8px 15px; font-size: 14px;">
+                          🎯 选择错误最多的10个
+                      </button>
+                  </div>
+                  <div id="selectedWordCount" style="background: #667eea; color: white; padding: 8px 15px; border-radius: 8px; font-weight: bold;">
+                      已选择: 0 个单词
+                  </div>
+              </div>
+              
+              <div class="word-list" id="articleWordList"></div>
+              <div class="form-group" style="margin-top: 20px;">
+                  <label>自定义提示词</label>
+                  <textarea id="articlePrompt" rows="4" placeholder="例如：请用这些单词写一篇关于环保的文章..."></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="generateArticle()">✨ 生成文章</button>
+              <div id="articleOutput"></div>
+          </div>
+          
+          <!-- 文章历史 -->
+          <div id="history" class="tab-content">
+              <h2>文章历史记录</h2>
+              <p style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #004085; border-left: 4px solid #667eea;">
+                  💡 <strong>说明：</strong>所有生成的文章都会自动保存在这里，可以随时复习。使用过的单词会在单词列表中标记。
+              </p>
+              <div style="margin-bottom: 20px;">
+                  <button class="btn btn-secondary" onclick="exportAllArticles()">📤 导出所有文章</button>
+                  <button class="btn btn-danger" onclick="clearArticleHistory()" style="margin-left: 10px;">🗑️ 清空历史</button>
+              </div>
+              <div id="articleHistoryList"></div>
+          </div>
+          
+          <!-- 学习统计 -->
+          <div id="stats" class="tab-content">
+              <h2>学习统计</h2>
+              <div class="stats" id="statsArea"></div>
+              <div style="margin-top: 20px;">
+                  <button class="btn btn-danger" onclick="clearVocabulary()" style="margin-right: 10px;">🗑️ 清空词库</button>
+                  <button class="btn btn-secondary" onclick="resetAllData()">🔄 重置所有数据</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <script>
+      // 数据存储
+      let vocabulary = JSON.parse(localStorage.getItem('vocabulary') || '{}');
+      let apiConfigs = JSON.parse(localStorage.getItem('apiConfigs') || '{"1": {}, "2": {}, "3": {}}');
+      let currentSlot = parseInt(localStorage.getItem('currentSlot') || '1');
+      let apiConfig = apiConfigs[currentSlot] || {};
+      let studyQueue = [];
+      let currentWord = null;
+      
+      // 图片记忆模式变量
+      let imageMemIndex = 0;
+      let imageMemEngine = localStorage.getItem('imageMemEngine') || 'bing';
+      let imageMemQueue = [];
+      
+      // 文章历史记录
+      let articleHistory = JSON.parse(localStorage.getItem('articleHistory') || '[]');
+      
+      // 搜索引擎配置
+      const searchEngines = {
+          google: {
+              name: 'Google 图片',
+              url: 'https://www.google.com/search?tbm=isch&q='
+          },
+          bing: {
+              name: 'Bing 图片',
+              url: 'https://www.bing.com/images/search?q='
+          },
+          baidu: {
+              name: '百度图片',
+              url: 'https://image.baidu.com/search/index?tn=baiduimage&word='
+          },
+          yandex: {
+              name: 'Yandex 图片',
+              url: 'https://yandex.com/images/search?text='
+          },
+          pinterest: {
+              name: 'Pinterest',
+              url: 'https://www.pinterest.com/search/pins/?q='
+          }
+      };
+
+      // 自定义记忆间隔（分钟）
+      // Level -1: 不认识（3分钟）
+      // Level 0: 第1次认识（6分钟）
+      // Level 1: 第2次认识（1天）
+      // Level 2: 第3次认识（2天）
+      // Level 3: 第4次认识（5天）
+      // Level 4+: 已掌握（不再出现）
+      const reviewIntervals = {
+          '-1': 3,      // 不认识：3分钟
+          '0': 6,       // 第1次认识：6分钟
+          '1': 1440,    // 第2次认识：1天
+          '2': 2880,    // 第3次认识：2天
+          '3': 7200,    // 第4次认识：5天
+          '4': 999999   // 已掌握：不再出现
+      };
+      let autoRefreshTimer = null; // 自动刷新定时器
+
+      // 初始化
+      window.onload = function() {
+          loadApiSettings();
+          updateStats();
+          loadArticleWordList();
+          updateSlotButtons();
+          updateApiStatus();
+          loadArticleHistory();
+      };
+
+      // 切换标签
+      function switchTab(tabName, clickedElement) {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          
+          // 如果有传入点击的元素，则激活它；否则查找对应的标签按钮
+          if (clickedElement) {
+              clickedElement.classList.add('active');
+          } else {
+              // 通过tabName查找对应的按钮
+              const tabButtons = document.querySelectorAll('.tab');
+              tabButtons.forEach(btn => {
+                  if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`'${tabName}'`)) {
+                      btn.classList.add('active');
+                  }
+              });
+          }
+          
+          document.getElementById(tabName).classList.add('active');
+          
+          if (tabName === 'article') {
+              loadArticleWordList();
+              updateApiStatus();
+          }
+          if (tabName === 'import') {
+              updateApiStatus();
+          }
+          if (tabName === 'stats') {
+              updateStats();
+          }
+          if (tabName === 'study') {
+              // 刷词模式激活时的处理（含图片记忆功能）
+          }
+          if (tabName === 'history') {
+              loadArticleHistory();
+          }
+      }
+
+      // 更新各页面的API状态显示
+      function updateApiStatus() {
+          const apiName = apiConfig.name || `配置槽 ${currentSlot}`;
+          const apiProvider = apiConfig.provider || '未配置';
+          const statusText = apiConfig.key ? `${apiName} (${apiProvider})` : '未配置API';
+          
+          // 更新导入页面
+          const importApiEl = document.getElementById('importCurrentApi');
+          if (importApiEl) {
+              importApiEl.textContent = statusText;
+          }
+          
+          // 更新文章页面
+          const articleApiEl = document.getElementById('articleCurrentApi');
+          if (articleApiEl) {
+              articleApiEl.textContent = statusText;
+          }
+      }
+
+      // 保存API设置
+      function saveApiSettings() {
+          apiConfig = {
+              name: document.getElementById('configName').value || `配置槽 ${currentSlot}`,
+              provider: document.getElementById('apiProvider').value,
+              url: document.getElementById('apiUrl').value,
+              key: document.getElementById('apiKey').value,
+              model: document.getElementById('modelName').value,
+              groupSize: parseInt(document.getElementById('groupSize').value) || 30
+          };
+          
+          apiConfigs[currentSlot] = apiConfig;
+          localStorage.setItem('apiConfigs', JSON.stringify(apiConfigs));
+          
+          updateSlotButtons();
+          document.getElementById('settingsMsg').innerHTML = `<div class="success-msg">✅ 配置槽 ${currentSlot} 保存成功！</div>`;
+      }
+
+      // 加载API设置
+      function loadApiSettings() {
+          if (apiConfig.provider) {
+              document.getElementById('configName').value = apiConfig.name || '';
+              document.getElementById('apiProvider').value = apiConfig.provider;
+              document.getElementById('apiUrl').value = apiConfig.url || '';
+              document.getElementById('apiKey').value = apiConfig.key || '';
+              document.getElementById('modelName').value = apiConfig.model || '';
+              document.getElementById('groupSize').value = apiConfig.groupSize || 30;
+          } else {
+              document.getElementById('configName').value = '';
+              document.getElementById('apiProvider').value = 'openai';
+              document.getElementById('apiUrl').value = '';
+              document.getElementById('apiKey').value = '';
+              document.getElementById('modelName').value = '';
+              document.getElementById('groupSize').value = '30';
+          }
+      }
+
+      // 切换配置槽
+      function switchConfigSlot(slotNumber) {
+          currentSlot = slotNumber;
+          localStorage.setItem('currentSlot', currentSlot);
+          apiConfig = apiConfigs[currentSlot] || {};
+          
+          loadApiSettings();
+          updateSlotButtons();
+          updateApiStatus();
+          
+          const configName = apiConfig.name || `配置槽 ${currentSlot}`;
+          document.getElementById('settingsMsg').innerHTML = `<div class="success-msg">✅ 已切换到 ${configName}</div>`;
+      }
+
+      // 清空当前配置槽
+      function clearCurrentSlot() {
+          if (confirm(`确定要清空配置槽 ${currentSlot} 吗？`)) {
+              apiConfigs[currentSlot] = {};
+              apiConfig = {};
+              localStorage.setItem('apiConfigs', JSON.stringify(apiConfigs));
+              
+              loadApiSettings();
+              updateSlotButtons();
+              updateApiStatus();
+              
+              document.getElementById('settingsMsg').innerHTML = `<div class="success-msg">✅ 配置槽 ${currentSlot} 已清空</div>`;
+          }
+      }
+
+      // 更新配置槽按钮状态
+      function updateSlotButtons() {
+          for (let i = 1; i <= 3; i++) {
+              const btn = document.getElementById(`slot${i}Btn`);
+              const config = apiConfigs[i];
+              
+              let icon = '⚪';
+              let statusText = '';
+              
+              if (i === currentSlot) {
+                  btn.className = 'btn btn-primary';
+                  icon = '🔵';
+                  statusText = ' (当前)';
+              } else if (config && config.key) {
+                  btn.className = 'btn btn-success';
+                  icon = '✅';
+              } else {
+                  btn.className = 'btn btn-secondary';
+                  icon = '⚪';
+              }
+              
+              // 更新按钮文字
+              let displayText = '';
+              if (config && config.name) {
+                  displayText = `${icon} ${config.name}${statusText}`;
+              } else {
+                  displayText = `${icon} 配置槽 ${i}${statusText}`;
+              }
+              btn.innerHTML = displayText;
+          }
+          
+          // 更新当前激活槽信息
+          const currentConfig = apiConfigs[currentSlot];
+          let displayName = currentConfig && currentConfig.name ? currentConfig.name : `配置槽 ${currentSlot}`;
+          
+          // 添加提供商信息
+          if (currentConfig && currentConfig.provider) {
+              const providerMap = {
+                  'openai': 'OpenAI',
+                  'anthropic': 'Anthropic',
+                  'moonshot': 'Moonshot',
+                  'deepseek': 'DeepSeek',
+                  'custom': '自定义'
+              };
+              displayName += ` - ${providerMap[currentConfig.provider] || currentConfig.provider}`;
+          }
+          
+          document.getElementById('activeSlotName').textContent = displayName;
+      }
+
+      // API提供商配置预设
+      const providerPresets = {
+          openai: {
+              url: 'https://api.openai.com/v1/chat/completions',
+              model: 'gpt-3.5-turbo',
+              key: ''
+          },
+          anthropic: {
+              url: 'https://api.anthropic.com/v1/messages',
+              model: 'claude-3-sonnet-20240229',
+              key: ''
+          },
+          moonshot: {
+              url: 'https://api.moonshot.cn/v1/chat/completions',
+              model: 'moonshot-v1-8k',
+              key: 'sk-7Xvv5eYrtUVcmKYpKkZ7mYy3W32tOEtyxQajabWtFV8UlUv8'
+          },
+          deepseek: {
+              url: 'https://api.deepseek.com/v1/chat/completions',
+              model: 'deepseek-chat',
+              key: 'sk-be04319372914885bd19da4d90815a91'
+          },
+          custom: {
+              url: '',
+              model: '',
+              key: ''
+          }
+      };
+
+      // 切换API提供商时自动填充
+      function onProviderChange() {
+          const provider = document.getElementById('apiProvider').value;
+          const preset = providerPresets[provider];
+          
+          if (preset) {
+              document.getElementById('apiUrl').value = preset.url;
+              document.getElementById('modelName').value = preset.model;
+              // 只在有预设密钥时自动填充，否则保留用户之前输入的
+              if (preset.key) {
+                  document.getElementById('apiKey').value = preset.key;
+              }
+          }
+      }
+
+      // 测试API连接
+      async function testAPI() {
+          // 先保存当前配置
+          saveApiSettings();
+          
+          if (!apiConfig.key || !apiConfig.url || !apiConfig.model) {
+              document.getElementById('settingsMsg').innerHTML = '<div class="error-msg">❌ 请先填写完整的API配置</div>';
+              return;
+          }
+
+          document.getElementById('settingsMsg').innerHTML = `
+              <div class="loading">
+                  <div class="spinner"></div>
+                  <p>正在测试API连接...</p>
+              </div>
+          `;
+
+          try {
+              const testResult = await callAI('请用一句话介绍你自己');
+              document.getElementById('settingsMsg').innerHTML = `
+                  <div class="success-msg">
+                      ✅ API连接成功！<br><br>
+                      <strong>测试响应：</strong><br>
+                      ${testResult.substring(0, 200)}${testResult.length > 200 ? '...' : ''}
+                  </div>
+              `;
+          } catch (error) {
+              document.getElementById('settingsMsg').innerHTML = `
+                  <div class="error-msg">
+                      ❌ API连接失败<br><br>
+                      <strong>错误信息：</strong><br>
+                      ${error.message}<br><br>
+                      <strong>请检查：</strong><br>
+                      1. API地址是否正确<br>
+                      2. API密钥是否有效<br>
+                      3. 模型名称是否正确<br>
+                      4. 网络连接是否正常<br><br>
+                      <small>详细错误请查看浏览器控制台（F12）</small>
+                  </div>
+              `;
+          }
+      }
+
+      // 导入单词
+      async function importWords() {
+          const fileInput = document.getElementById('wordFile');
+          if (!fileInput.files[0]) {
+              document.getElementById('importMsg').innerHTML = '<div class="error-msg">❌ 请选择文件</div>';
+              return;
+          }
+
+          const file = fileInput.files[0];
+          const text = await file.text();
+          const words = text.split('\n').map(w => w.trim().toLowerCase()).filter(w => w);
+          
+          let newWords = 0;
+          let duplicates = 0;
+          
+          words.forEach(word => {
+              if (!vocabulary[word]) {
+                  vocabulary[word] = {
+                      word: word,
+                      errors: 0,
+                      correct: 0,
+                      lastReview: null,
+                      nextReview: Date.now(),
+                      level: -1,  // 初始level为-1，表示新词/不认识
+                      phrases: [],
+                      group: Math.floor(Object.keys(vocabulary).length / (apiConfig.groupSize || 30)),
+                      isNew: true  // 标记为新词
+                  };
+                  newWords++;
+              } else {
+                  duplicates++;
+              }
+          });
+
+          localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+          
+          // 统计词组情况
+          const allWords = Object.values(vocabulary);
+          const wordsWithPhrases = allWords.filter(w => w.phrases.length > 0);
+          const wordsNeedPhrases = allWords.filter(w => w.phrases.length === 0);
+          
+          document.getElementById('importMsg').innerHTML = `
+              <div class="success-msg">
+                  ✅ 导入完成！<br><br>
+                  📊 <strong>导入统计：</strong><br>
+                  新增单词：${newWords} 个<br>
+                  重复单词：${duplicates} 个（已保留原有词组数据）<br>
+                  总单词数：${Object.keys(vocabulary).length} 个<br><br>
+                  📝 <strong>词组状态：</strong><br>
+                  已有词组：${wordsWithPhrases.length} 个<br>
+                  待生成词组：${wordsNeedPhrases.length} 个<br><br>
+                  ${wordsNeedPhrases.length > 0 ? '💡 <strong>下一步：点击【🤖 生成词组短句】按钮，只会为新单词生成词组</strong>' : '✅ 所有单词都已有词组，可以直接开始学习！'}
+              </div>
+          `;
+          updateStats();
+      }
+
+      // 生成词组短句
+      async function generatePhrases() {
+          if (!apiConfig.key) {
+              document.getElementById('importMsg').innerHTML = '<div class="error-msg">❌ 请先配置API</div>';
+              return;
+          }
+
+          const words = Object.values(vocabulary);
+          const wordsWithPhrases = words.filter(w => w.phrases.length > 0);
+          const wordsNeedPhrases = words.filter(w => w.phrases.length === 0);
+          
+          if (wordsNeedPhrases.length === 0) {
+              document.getElementById('importMsg').innerHTML = `
+                  <div class="success-msg">
+                      ✅ 所有单词都已生成词组！<br><br>
+                      总单词数：${words.length} 个<br>
+                      已有词组：${wordsWithPhrases.length} 个<br>
+                      待生成：0 个
+                  </div>
+              `;
+              return;
+          }
+
+          // 显示统计信息
+          document.getElementById('importMsg').innerHTML = `
+              <div class="success-msg" style="background: #e7f3ff; color: #004085; border-color: #b8daff;">
+                  📊 <strong>词组生成统计：</strong><br>
+                  总单词数：${words.length} 个<br>
+                  已有词组：${wordsWithPhrases.length} 个（将跳过）<br>
+                  待生成：${wordsNeedPhrases.length} 个（只生成新的）<br><br>
+                  💡 系统会自动跳过已有词组的单词，只为新单词生成词组！
+              </div>
+          `;
+
+          const groupSize = apiConfig.groupSize || 30;
+          const groups = [];
+          for (let i = 0; i < wordsNeedPhrases.length; i += groupSize) {
+              groups.push(wordsNeedPhrases.slice(i, i + groupSize));
+          }
+
+          document.getElementById('importProgress').innerHTML = `
+              <div class="loading">
+                  <div class="spinner"></div>
+                  <p>正在生成词组短句... 0/${groups.length} 组</p>
+                  <p style="font-size: 14px; color: #666;">预计生成 ${wordsNeedPhrases.length} 个单词的词组</p>
+              </div>
+          `;
+
+          for (let i = 0; i < groups.length; i++) {
+              const group = groups[i];
+              const wordList = group.map(w => w.word).join(', ');
+              
+              try {
+                  const phrases = await callAI(`请为以下英文单词各生成2-3个常用词组或短句，同时生成图片搜索关键词。
+
+单词列表：${wordList}
+
+要求：
+1. 每个词组/短句要包含该单词，提供英文和中文翻译
+2. 词组/短句要实用、地道
+3. 生成"隐喻可视化"关键词（英文），用于图片搜索，例如：
+   - constantly → "endless loop metaphor", "dripping water wears stone"
+   - nevertheless → "obstacle vs progress concept"
+4. 生成最重要的中文关键词（2-3个），用于备选图片搜索
+5. **必须只返回纯JSON格式，不要有任何其他文字**
+
+返回格式示例：
+{
+  "constantly": {
+    "phrases": [
+      {"en": "constantly changing", "cn": "不断变化"},
+      {"en": "work constantly", "cn": "持续工作"}
+    ],
+    "visualMetaphor": ["endless loop metaphor", "dripping water wears stone", "perpetual motion"],
+    "chineseKeywords": ["持续", "不间断", "恒定"]
+  },
+  "nevertheless": {
+    "phrases": [
+      {"en": "but nevertheless", "cn": "但是尽管如此"},
+      {"en": "nevertheless important", "cn": "然而重要"}
+    ],
+    "visualMetaphor": ["obstacle vs progress concept", "bridge over gap"],
+    "chineseKeywords": ["尽管如此", "然而", "不过"]
+  }
+}
+
+请严格按照上述JSON格式返回，单词作为键，值为包含phrases（词组数组）、visualMetaphor（视觉隐喻数组）、chineseKeywords（中文关键词数组）的对象。`);
+
+                  // 提取JSON（处理AI可能返回的markdown代码块）
+                  let jsonText = phrases.trim();
+                  if (jsonText.includes('```')) {
+                      const match = jsonText.match(/```(?:json)?\s*([\s\S]*?)```/);
+                      if (match) {
+                          jsonText = match[1].trim();
+                      }
+                  }
+
+                  console.log('准备解析的JSON:', jsonText);
+                  const phrasesData = JSON.parse(jsonText);
+                  
+                  let successCount = 0;
+                  group.forEach(wordObj => {
+                      if (phrasesData[wordObj.word]) {
+                          const data = phrasesData[wordObj.word];
+                          // 兼容新旧格式
+                          if (Array.isArray(data)) {
+                              // 旧格式：直接是数组
+                              vocabulary[wordObj.word].phrases = data;
+                          } else {
+                              // 新格式：包含phrases、visualMetaphor、chineseKeywords
+                              vocabulary[wordObj.word].phrases = data.phrases || [];
+                              vocabulary[wordObj.word].visualMetaphor = data.visualMetaphor || [];
+                              vocabulary[wordObj.word].chineseKeywords = data.chineseKeywords || [];
+                          }
+                          successCount++;
+                      }
+                  });
+
+                  localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+
+                  document.getElementById('importProgress').innerHTML = `
+                      <div class="loading">
+                          <div class="spinner"></div>
+                          <p>正在生成词组短句... ${i + 1}/${groups.length} (本组成功: ${successCount}/${group.length})</p>
+                      </div>
+                      <div class="progress-bar">
+                          <div class="progress-fill" style="width: ${((i + 1) / groups.length * 100)}%">
+                              ${Math.round((i + 1) / groups.length * 100)}%
+                          </div>
+                      </div>
+                  `;
+              } catch (error) {
+                  console.error('生成失败:', error);
+                  document.getElementById('importProgress').innerHTML = `
+                      <div class="error-msg">
+                          ❌ 第 ${i + 1} 组生成失败: ${error.message}<br><br>
+                          失败的单词组: ${group.map(w => w.word).join(', ')}<br><br>
+                          <button class="btn btn-primary" onclick="generatePhrases()">🔄 重新生成剩余单词</button>
+                      </div>
+                  `;
+                  return;
+              }
+          }
+
+          localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+          
+          // 统计最终结果
+          const finalWordsWithPhrases = Object.values(vocabulary).filter(w => w.phrases.length > 0);
+          document.getElementById('importProgress').innerHTML = `
+              <div class="success-msg">
+                  ✅ 所有词组短句生成完成！<br><br>
+                  📊 <strong>最终统计：</strong><br>
+                  总单词数：${Object.keys(vocabulary).length} 个<br>
+                  已有词组：${finalWordsWithPhrases.length} 个<br>
+                  本次新生成：${wordsNeedPhrases.length} 个<br><br>
+                  💾 数据已自动保存，现在可以进入【📚 刷词模式】开始学习！
+              </div>
+          `;
+      }
+
+      // 调用AI API
+      async function callAI(prompt) {
+          try {
+              console.log('=== API调用信息 ===');
+              console.log('URL:', apiConfig.url);
+              console.log('Model:', apiConfig.model);
+              console.log('Provider:', apiConfig.provider);
+              
+              const response = await fetch(apiConfig.url, {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'Authorization': `Bearer ${apiConfig.key}`
+                  },
+                  body: JSON.stringify({
+                      model: apiConfig.model,
+                      messages: [{role: 'user', content: prompt}],
+                      temperature: 0.7
+                  })
+              });
+
+              console.log('HTTP状态码:', response.status);
+
+              if (!response.ok) {
+                  const errorText = await response.text();
+                  console.error('=== API错误详情 ===');
+                  console.error('状态码:', response.status);
+                  console.error('错误内容:', errorText);
+                  
+                  let errorMsg = `API请求失败 (${response.status})`;
+                  
+                  if (response.status === 404) {
+                      errorMsg += '\n\n可能的原因：\n1. API地址不正确\n2. 端点路径错误\n\n建议：\n';
+                      if (apiConfig.provider === 'deepseek') {
+                          errorMsg += '- DeepSeek试试: https://api.deepseek.com/chat/completions\n';
+                          errorMsg += '- 或者: https://api.deepseek.com/v1/chat/completions';
+                      } else if (apiConfig.provider === 'moonshot') {
+                          errorMsg += '- 确认Moonshot地址: https://api.moonshot.cn/v1/chat/completions';
+                      }
+                  } else if (response.status === 401) {
+                      errorMsg += '\n\nAPI密钥无效或已过期';
+                  } else if (response.status === 429) {
+                      errorMsg += '\n\nAPI调用次数超限，请稍后重试';
+                  }
+                  
+                  if (errorText) {
+                      errorMsg += '\n\n详细信息: ' + errorText.substring(0, 200);
+                  }
+                  
+                  throw new Error(errorMsg);
+              }
+
+              const data = await response.json();
+              console.log('API返回数据:', data);
+              
+              // 兼容不同API提供商的响应格式
+              if (data.choices && data.choices[0]) {
+                  return data.choices[0].message.content;
+              } else if (data.content && data.content[0]) {
+                  // Anthropic格式
+                  return data.content[0].text;
+              } else {
+                  console.error('未知的响应格式:', data);
+                  throw new Error('未知的API响应格式，请查看控制台');
+              }
+          } catch (error) {
+              console.error('=== 调用AI失败 ===');
+              console.error(error);
+              throw error;
+          }
+      }
+
+      // 开始学习
+      function startStudy() {
+          // 清除自动刷新定时器
+          if (autoRefreshTimer) {
+              clearTimeout(autoRefreshTimer);
+              autoRefreshTimer = null;
+          }
+          
+          const now = Date.now();
+          const allWords = Object.values(vocabulary);
+          const wordsWithoutPhrases = allWords.filter(w => w.phrases.length === 0);
+          
+          // 筛选需要复习的单词（level < 4 且已到复习时间）
+          const wordsNeedReview = allWords.filter(w => 
+              w.nextReview <= now && 
+              w.phrases.length > 0 && 
+              (w.level === undefined || w.level < 4)  // level 4 表示已掌握
+          );
+          
+          // 优先新词，然后按到期时间排序
+          studyQueue = wordsNeedReview.sort((a, b) => {
+              // 优先新词（isNew 或 level === -1）
+              const aIsNew = a.isNew || a.level === -1;
+              const bIsNew = b.isNew || b.level === -1;
+              
+              if (aIsNew && !bIsNew) return -1;
+              if (!aIsNew && bIsNew) return 1;
+              
+              // 都是新词或都是复习词，按到期时间排序（越早到期越靠前）
+              return a.nextReview - b.nextReview;
+          });
+
+          if (studyQueue.length === 0) {
+              if (allWords.length === 0) {
+                  document.getElementById('studyCard').innerHTML = '<div class="error-msg">❌ 词库为空，请先导入单词</div>';
+              } else if (wordsWithoutPhrases.length > 0) {
+                  document.getElementById('studyCard').innerHTML = `
+                      <div class="error-msg">
+                          ❌ 有 ${wordsWithoutPhrases.length} 个单词还未生成词组短句<br><br>
+                          请先到【📥 导入单词】页面点击【🤖 生成词组短句】按钮
+                      </div>
+                  `;
+              } else {
+                  // 找出下次需要复习的时间
+                  const wordsNotMastered = allWords.filter(w => w.level < 4 && w.phrases.length > 0);
+                  if (wordsNotMastered.length === 0) {
+                      document.getElementById('studyCard').innerHTML = `
+                          <div class="success-msg">
+                              🎉 恭喜！所有单词都已掌握！<br><br>
+                              <button class="btn btn-primary" onclick="startStudy()">🔄 刷新检查</button>
+                          </div>
+                      `;
+                  } else {
+                      const nextReview = wordsNotMastered.reduce((min, w) => 
+                          w.nextReview < min ? w.nextReview : min, Infinity);
+                      const waitTime = Math.ceil((nextReview - now) / 60000);
+                      
+                      document.getElementById('studyCard').innerHTML = `
+                          <div class="success-msg">
+                              🎉 太棒了！暂时没有需要复习的单词！<br><br>
+                              下次复习时间：约 ${waitTime > 60 ? Math.ceil(waitTime/60) + ' 小时' : waitTime + ' 分钟'}后<br><br>
+                              <button class="btn btn-primary" onclick="startStudy()">🔄 刷新检查</button>
+                          </div>
+                      `;
+                      
+                      // 设置自动刷新（在下次复习时间到时自动刷新）
+                      const refreshDelay = Math.min(nextReview - now, 3 * 60 * 1000); // 最多3分钟检查一次
+                      autoRefreshTimer = setTimeout(() => {
+                          startStudy();
+                      }, refreshDelay);
+                  }
+              }
+              return;
+          }
+
+          showNextWord();
+      }
+
+      // 显示下一个单词
+      function showNextWord() {
+          if (studyQueue.length === 0) {
+              // 本轮队列已空，检查是否有新的需要复习的单词
+              const now = Date.now();
+              const allWords = Object.values(vocabulary);
+              const wordsNeedReview = allWords.filter(w => 
+                  w.nextReview <= now && 
+                  w.phrases.length > 0 && 
+                  (w.level === undefined || w.level < 4)
+              );
+              
+              if (wordsNeedReview.length > 0) {
+                  // 有新的单词到期了，自动刷新队列
+                  startStudy();
+                  return;
+              }
+              
+              // 确实没有单词了
+              document.getElementById('studyCard').innerHTML = `
+                  <div class="success-msg">
+                      🎉 本轮学习完成！<br><br>
+                      <p style="font-size: 14px; color: #666;">系统会自动检查是否有新的单词需要复习</p>
+                      <button class="btn btn-primary" onclick="startStudy()" style="margin-top: 15px;">
+                          🔄 立即刷新
+                      </button>
+                  </div>
+              `;
+              updateStats();
+              
+              // 设置3分钟后自动检查（因为"不认识"的单词是3分钟后复习）
+              autoRefreshTimer = setTimeout(() => {
+                  startStudy();
+              }, 3 * 60 * 1000);
+              
+              return;
+          }
+
+          currentWord = studyQueue.shift();
+          
+          // 获取单词的状态信息
+          const levelInfo = getLevelInfo(currentWord.level);
+          
+          const phrasesHtml = currentWord.phrases.map((p, idx) => `
+              <div class="phrase-item">
+                  <div class="phrase-en">${highlightWord(p.en, currentWord.word)}</div>
+                  <div class="phrase-cn hidden" onclick="this.classList.toggle('hidden')" id="phrase-${idx}">
+                      ${p.cn} <small>(点击查看/隐藏)</small>
+                  </div>
+              </div>
+          `).join('');
+          
+          // 当前搜索词（默认为单词本身）
+          if (!window.currentSearchTerm) {
+              window.currentSearchTerm = currentWord.word;
+          }
+          
+          // 生成图片搜索
+          const searchUrl = searchEngines[imageMemEngine].url + encodeURIComponent(window.currentSearchTerm);
+          const engineButtons = Object.keys(searchEngines).map((key, index) => 
+              `<button class="engine-btn ${key === imageMemEngine ? 'active' : ''}" onclick="setStudyImageEngine('${key}')" title="快捷键: ${index + 1}">
+                  ${searchEngines[key].name}
+              </button>`
+          ).join('');
+          
+          // 生成搜索关键词选项
+          let keywordOptions = '';
+          if (currentWord.visualMetaphor || currentWord.chineseKeywords) {
+              keywordOptions = `
+                  <div style="background: #fff3cd; padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #ffc107;">
+                      <strong style="color: #856404;">🔍 搜索关键词选择：</strong>
+                      <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;">
+                          <button class="btn btn-secondary" onclick="changeSearchTerm('${currentWord.word}')" style="padding: 5px 10px; font-size: 12px; ${window.currentSearchTerm === currentWord.word ? 'background: #667eea; color: white;' : ''}">
+                              📝 ${currentWord.word}
+                          </button>`;
+              
+              // 添加视觉隐喻关键词
+              if (currentWord.visualMetaphor && currentWord.visualMetaphor.length > 0) {
+                  currentWord.visualMetaphor.forEach((metaphor) => {
+                      const escaped = metaphor.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                      keywordOptions += `
+                          <button class="btn btn-secondary" onclick="changeSearchTerm('${escaped}')" style="padding: 5px 10px; font-size: 12px; ${window.currentSearchTerm === metaphor ? 'background: #667eea; color: white;' : ''}" title="视觉隐喻">
+                              💡 ${metaphor}
+                          </button>`;
+                  });
+              }
+              
+              // 添加中文关键词
+              if (currentWord.chineseKeywords && currentWord.chineseKeywords.length > 0) {
+                  currentWord.chineseKeywords.forEach((keyword) => {
+                      keywordOptions += `
+                          <button class="btn btn-secondary" onclick="changeSearchTerm('${keyword}')" style="padding: 5px 10px; font-size: 12px; ${window.currentSearchTerm === keyword ? 'background: #667eea; color: white;' : ''}" title="中文关键词">
+                              🇨🇳 ${keyword}
+                          </button>`;
+                  });
+              }
+              
+              keywordOptions += `
+                      </div>
+                      <p style="margin-top: 8px; font-size: 11px; color: #856404; margin-bottom: 0;">
+                          💡 抽象词可用隐喻关键词或中文搜索更合适的图片
+                      </p>
+                  </div>`;
+          }
+
+          document.getElementById('studyCard').innerHTML = `
+              <div class="word-card">
+                  <h2>${currentWord.word}</h2>
+                  <p style="color: #666; margin-bottom: 5px;">剩余 ${studyQueue.length + 1} 个单词</p>
+                  <p style="color: #667eea; font-size: 14px; margin-bottom: 20px;">${levelInfo}</p>
+                  
+                  <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                      <h3 style="color: #667eea; margin-bottom: 10px;">📝 词组短句</h3>
+                      ${phrasesHtml}
+                  </div>
+                  
+                  <div style="margin: 20px 0;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                          <h3 style="color: #667eea; margin: 0;">🖼️ 图片记忆</h3>
+                          <button class="btn" style="padding: 6px 12px; font-size: 14px; background: #6c757d; color: white;" onclick="toggleImageSection(this)">
+                              折叠图片
+                          </button>
+                      </div>
+                      <div id="imageSection" style="display: block;">
+                          ${keywordOptions}
+                          <div class="search-engine-selector">
+                              ${engineButtons}
+                          </div>
+                          <div style="background: #e3f2fd; padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 13px; color: #1565c0;">
+                              ⌨️ <strong>快捷键：</strong>
+                              <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc;">1</kbd> Google
+                              <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc;">2</kbd> Bing
+                              <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc;">3</kbd> 百度
+                              <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc;">4</kbd> Yandex
+                              <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc;">5</kbd> Pinterest
+                              <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc;">空格</kbd> 新窗口
+                          </div>
+                          <div class="iframe-container" style="height: 500px;">
+                              <div class="iframe-overlay">
+                                  <div class="info">🔍 ${searchEngines[imageMemEngine].name} 搜索: ${window.currentSearchTerm}</div>
+                                  <div class="hint">
+                                      向下滚动查看更多图片 | 
+                                      <a href="#" onclick="openImageInNewTab('${searchUrl}'); return false;">新窗口打开</a>
+                                  </div>
+                              </div>
+                              <iframe src="${searchUrl}" sandbox="allow-same-origin allow-scripts allow-popups" style="margin-top: 50px;"></iframe>
+                          </div>
+                      </div>
+                  </div>
+                  
+                  <div class="action-buttons">
+                      <button class="btn btn-danger" onclick="markWord(false)">❌ 不认识</button>
+                      <button class="btn btn-success" onclick="markWord(true)">✅ 认识</button>
+                  </div>
+              </div>
+          `;
+      }
+      
+      // 获取等级信息
+      function getLevelInfo(level) {
+          if (level === undefined || level === -1) return '📝 新词 | 点"认识"后6分钟复习';
+          if (level === 0) return '⭐ 第1次认识 | 下次1天后复习';
+          if (level === 1) return '⭐⭐ 第2次认识 | 下次2天后复习';
+          if (level === 2) return '⭐⭐⭐ 第3次认识 | 下次5天后复习';
+          if (level === 3) return '⭐⭐⭐⭐ 第4次认识 | 再认识1次即掌握';
+          return '✅ 已掌握';
+      }
+
+      // 高亮单词
+      function highlightWord(text, word) {
+          const regex = new RegExp(`\\b(${word}\\w*)\\b`, 'gi');
+          return text.replace(regex, '<span class="highlight">$1</span>');
+      }
+
+      // 标记单词
+      function markWord(isCorrect) {
+          const now = Date.now();
+          
+          if (isCorrect) {
+              // 点击"认识"
+              currentWord.correct++;
+              currentWord.isNew = false;  // 不再是新词
+              
+              // level递增：-1 -> 0 -> 1 -> 2 -> 3 -> 4（掌握）
+              if (currentWord.level === undefined || currentWord.level === -1) {
+                  currentWord.level = 0;  // 新词第一次认识
+              } else {
+                  currentWord.level = Math.min(currentWord.level + 1, 4);  // 最高level 4
+              }
+              
+          } else {
+              // 点击"不认识"
+              currentWord.errors++;
+              currentWord.level = -1;  // 重置为不认识状态
+              currentWord.isNew = true;  // 标记为需要重新学习
+          }
+
+          // 计算下次复习时间
+          const interval = reviewIntervals[currentWord.level.toString()] || 3;
+          currentWord.lastReview = now;
+          currentWord.nextReview = now + interval * 60 * 1000;
+          
+          // 保存数据
+          vocabulary[currentWord.word] = currentWord;
+          localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+
+          // 重置搜索关键词（切换到下一个单词时用新单词本身搜索）
+          window.currentSearchTerm = null;
+          
+          // 显示下一个单词
+          showNextWord();
+      }
+
+      // 加载文章生成的单词列表
+      function loadArticleWordList() {
+          const words = Object.values(vocabulary)
+              .sort((a, b) => b.errors - a.errors);
+
+          const html = words.map(w => {
+              const usedBadge = w.usedInArticle ? 
+                  '<span style="background: #28a745; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 5px;">已用</span>' : '';
+              
+              return `
+                  <div class="word-item">
+                      <input type="checkbox" value="${w.word}" class="article-word-checkbox" onchange="updateSelectedCount()">
+                      <div class="word-item-content">
+                          <span class="word-item-word">${w.word}</span>
+                          ${usedBadge}
+                          <span class="word-item-errors">错误 ${w.errors} 次</span>
+                      </div>
+                  </div>
+              `;
+          }).join('');
+
+          document.getElementById('articleWordList').innerHTML = html || '<p>暂无单词，请先导入单词库</p>';
+          updateSelectedCount();
+      }
+
+      // 更新选中单词计数
+      function updateSelectedCount() {
+          const count = document.querySelectorAll('.article-word-checkbox:checked').length;
+          const countEl = document.getElementById('selectedWordCount');
+          if (countEl) {
+              countEl.textContent = `已选择: ${count} 个单词`;
+              countEl.style.background = count > 0 ? '#28a745' : '#667eea';
+          }
+      }
+
+      // 生成文章
+      async function generateArticle() {
+          const selectedWords = Array.from(document.querySelectorAll('.article-word-checkbox:checked'))
+              .map(cb => cb.value);
+
+          if (selectedWords.length === 0) {
+              alert('请至少选择一个单词');
+              return;
+          }
+
+          if (!apiConfig.key) {
+              alert('请先配置API');
+              return;
+          }
+
+          const customPrompt = document.getElementById('articlePrompt').value;
+          const prompt = `${customPrompt || '请写一篇文章'}，要求必须使用以下单词：${selectedWords.join(', ')}。
+
+要求：
+1. 写一篇流畅、自然的英文文章（200-300词）
+2. 必须自然地使用所有指定的单词
+3. 在文章后面提供完整的中文翻译
+4. 用"---"分隔英文和中文部分
+
+格式示例：
+[英文文章内容]
+
+---
+
+[中文翻译]`;
+
+          document.getElementById('articleOutput').innerHTML = `
+              <div class="loading">
+                  <div class="spinner"></div>
+                  <p>AI正在创作中...（已选择 ${selectedWords.length} 个单词）</p>
+              </div>
+          `;
+
+          try {
+              const article = await callAI(prompt);
+              
+              // 标记使用过的单词
+              selectedWords.forEach(word => {
+                  if (vocabulary[word]) {
+                      vocabulary[word].usedInArticle = true;
+                  }
+              });
+              localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+              
+              // 保存文章到历史记录
+              const articleRecord = {
+                  id: Date.now(),
+                  date: new Date().toISOString(),
+                  words: selectedWords,
+                  content: article,
+                  prompt: customPrompt || '默认提示词'
+              };
+              articleHistory.unshift(articleRecord); // 添加到开头
+              localStorage.setItem('articleHistory', JSON.stringify(articleHistory));
+              
+              // 高亮选中的单词
+              let highlightedArticle = article;
+              selectedWords.forEach(word => {
+                  // 匹配单词及其变形（大小写不敏感，匹配单词边界）
+                  const regex = new RegExp(`\\b(${word}\\w*)\\b`, 'gi');
+                  highlightedArticle = highlightedArticle.replace(regex, 
+                      '<mark style="background: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%); padding: 2px 4px; border-radius: 3px; font-weight: bold; color: #1a1a1a;">$1</mark>');
+              });
+              
+              // 格式化输出，分隔英文和中文
+              const formattedArticle = highlightedArticle.replace(/---/g, '<hr style="margin: 30px 0; border: 2px solid #667eea;">');
+              
+              // 显示选中的单词列表
+              const wordList = selectedWords.map(w => `<span style="background: #667eea; color: white; padding: 4px 10px; border-radius: 12px; margin-right: 8px; display: inline-block; margin-bottom: 8px;">${w}</span>`).join('');
+              
+              document.getElementById('articleOutput').innerHTML = `
+                  <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #667eea;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                          <strong>📝 使用的单词 (${selectedWords.length}个):</strong>
+                          <div>
+                              <button class="btn btn-primary" onclick="copyArticle()" style="padding: 6px 15px; font-size: 14px; margin-right: 10px;">
+                                  📋 复制文章
+                              </button>
+                              <button class="btn btn-success" onclick="switchTab('history', null)" style="padding: 6px 15px; font-size: 14px;">
+                                  📚 查看历史
+                              </button>
+                          </div>
+                      </div>
+                      <div style="margin-top: 10px;">${wordList}</div>
+                  </div>
+                  <div class="article-output" id="generatedArticleContent">${formattedArticle}</div>
+                  <div style="margin-top: 15px; padding: 12px; background: #d4edda; border-radius: 8px; font-size: 14px; color: #155724; border-left: 4px solid #28a745;">
+                      ✅ <strong>文章已自动保存！</strong>可以在"📚 文章历史"中查看所有生成的文章
+                  </div>
+              `;
+              
+              // 刷新单词列表（显示"已用"标记）
+              loadArticleWordList();
+          } catch (error) {
+              console.error('生成文章失败:', error);
+              document.getElementById('articleOutput').innerHTML = `
+                  <div class="error-msg">
+                      ❌ 生成失败：${error.message}<br><br>
+                      <strong>调试信息：</strong><br>
+                      - API地址：${apiConfig.url}<br>
+                      - 模型：${apiConfig.model}<br>
+                      - 请检查浏览器控制台查看详细错误<br><br>
+                      <button class="btn btn-primary" onclick="generateArticle()">🔄 重试</button>
+                  </div>
+              `;
+          }
+      }
+
+      // 更新统计
+      function updateStats() {
+          const words = Object.values(vocabulary);
+          const total = words.length;
+          const learned = words.filter(w => w.correct > 0).length;
+          const mastered = words.filter(w => w.level >= 4).length;  // level 4 表示已掌握
+          const needReview = words.filter(w => w.nextReview <= Date.now() && (w.level === undefined || w.level < 4)).length;
+          const newWords = words.filter(w => w.isNew || w.level === -1).length;
+
+          document.getElementById('statsArea').innerHTML = `
+              <div class="stat-card">
+                  <h3>${total}</h3>
+                  <p>总单词数</p>
+              </div>
+              <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                  <h3>${newWords}</h3>
+                  <p>新词/不认识</p>
+              </div>
+              <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                  <h3>${learned}</h3>
+                  <p>已学习</p>
+              </div>
+              <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                  <h3>${mastered}</h3>
+                  <p>已掌握</p>
+              </div>
+              <div class="stat-card">
+                  <h3>${needReview}</h3>
+                  <p>待复习</p>
+              </div>
+          `;
+      }
+
+      // 清空词库
+      function clearVocabulary() {
+          if (confirm('确定要清空词库吗？此操作不可恢复！\n\n注意：这将删除所有单词和学习记录，但会保留API配置。')) {
+              vocabulary = {};
+              localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+              updateStats();
+              loadArticleWordList();
+              document.getElementById('studyCard').innerHTML = '';
+              alert('✅ 词库已清空');
+          }
+      }
+
+      // 全选单词
+      function selectAllWords() {
+          document.querySelectorAll('.article-word-checkbox').forEach(cb => cb.checked = true);
+          updateSelectedCount();
+      }
+
+      // 取消全选
+      function deselectAllWords() {
+          document.querySelectorAll('.article-word-checkbox').forEach(cb => cb.checked = false);
+          updateSelectedCount();
+      }
+
+      // 反选
+      function invertSelection() {
+          document.querySelectorAll('.article-word-checkbox').forEach(cb => cb.checked = !cb.checked);
+          updateSelectedCount();
+      }
+
+      // 选择错误最多的N个单词
+      function selectTopErrors(count) {
+          // 先取消所有选择
+          document.querySelectorAll('.article-word-checkbox').forEach(cb => cb.checked = false);
+          
+          // 获取所有复选框并按错误次数排序
+          const checkboxes = Array.from(document.querySelectorAll('.article-word-checkbox'));
+          const words = checkboxes.map(cb => ({
+              checkbox: cb,
+              word: cb.value,
+              errors: vocabulary[cb.value]?.errors || 0
+          })).sort((a, b) => b.errors - a.errors);
+          
+          // 选择前N个
+          words.slice(0, count).forEach(item => item.checkbox.checked = true);
+          updateSelectedCount();
+      }
+
+      // 复制文章内容
+      function copyArticle() {
+          const articleContent = document.getElementById('generatedArticleContent');
+          if (!articleContent) {
+              alert('没有可复制的文章');
+              return;
+          }
+          
+          // 获取纯文本内容（去除HTML标签）
+          const text = articleContent.innerText;
+          
+          // 复制到剪贴板
+          navigator.clipboard.writeText(text).then(() => {
+              // 临时改变按钮文字
+              const btn = event.target;
+              const originalText = btn.innerHTML;
+              btn.innerHTML = '✅ 已复制';
+              btn.style.background = '#28a745';
+              
+              setTimeout(() => {
+                  btn.innerHTML = originalText;
+                  btn.style.background = '';
+              }, 2000);
+          }).catch(err => {
+              console.error('复制失败:', err);
+              alert('复制失败，请手动选择文本复制');
+          });
+      }
+
+      // 重置所有数据
+      function resetAllData() {
+          if (confirm('确定要重置所有数据吗？此操作不可恢复！\n\n注意：这将删除所有数据，包括词库、文章历史和所有API配置槽。')) {
+              localStorage.removeItem('vocabulary');
+              localStorage.removeItem('apiConfigs');
+              localStorage.removeItem('currentSlot');
+              localStorage.removeItem('articleHistory');
+              vocabulary = {};
+              apiConfigs = {"1": {}, "2": {}, "3": {}};
+              currentSlot = 1;
+              apiConfig = {};
+              articleHistory = [];
+              updateStats();
+              loadArticleWordList();
+              loadApiSettings();
+              updateSlotButtons();
+              loadArticleHistory();
+              alert('✅ 所有数据已重置');
+          }
+      }
+      
+      // 加载文章历史
+      function loadArticleHistory() {
+          const listContainer = document.getElementById('articleHistoryList');
+          
+          if (articleHistory.length === 0) {
+              listContainer.innerHTML = `
+                  <div style="text-align: center; padding: 50px; color: #6c757d;">
+                      <p style="font-size: 1.2em; margin-bottom: 15px;">📚 还没有生成过文章</p>
+                      <button class="btn btn-primary" onclick="switchTab('article', null)">前往生成文章</button>
+                  </div>
+              `;
+              return;
+          }
+          
+          const html = articleHistory.map((record, index) => {
+              const date = new Date(record.date);
+              const dateStr = date.toLocaleString('zh-CN');
+              
+              // 高亮单词
+              let highlightedContent = record.content;
+              record.words.forEach(word => {
+                  const regex = new RegExp(`\\b(${word}\\w*)\\b`, 'gi');
+                  highlightedContent = highlightedContent.replace(regex, 
+                      '<mark style="background: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%); padding: 2px 4px; border-radius: 3px; font-weight: bold; color: #1a1a1a;">$1</mark>');
+              });
+              
+              const formattedContent = highlightedContent.replace(/---/g, '<hr style="margin: 20px 0; border: 2px solid #667eea;">');
+              const wordList = record.words.map(w => `<span style="background: #667eea; color: white; padding: 3px 8px; border-radius: 12px; margin-right: 5px; font-size: 12px;">${w}</span>`).join('');
+              
+              return `
+                  <div style="background: white; border: 2px solid #dee2e6; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #e9ecef;">
+                          <div>
+                              <h3 style="color: #667eea; margin: 0 0 5px 0;">文章 #${articleHistory.length - index}</h3>
+                              <p style="color: #6c757d; font-size: 14px; margin: 0;">生成时间：${dateStr}</p>
+                          </div>
+                          <div>
+                              <button class="btn btn-secondary" onclick="copyArticleFromHistory(${index})" style="padding: 6px 12px; font-size: 14px; margin-right: 10px;">
+                                  📋 复制
+                              </button>
+                              <button class="btn btn-danger" onclick="deleteArticle(${index})" style="padding: 6px 12px; font-size: 14px;">
+                                  🗑️ 删除
+                              </button>
+                          </div>
+                      </div>
+                      
+                      <div style="margin-bottom: 15px;">
+                          <strong style="color: #667eea;">使用单词 (${record.words.length}个)：</strong><br>
+                          <div style="margin-top: 8px;">${wordList}</div>
+                      </div>
+                      
+                      ${record.prompt !== '默认提示词' ? `
+                          <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                              <strong>💡 提示词：</strong>${record.prompt}
+                          </div>
+                      ` : ''}
+                      
+                      <div class="article-output" style="margin-top: 15px;">
+                          ${formattedContent}
+                      </div>
+                  </div>
+              `;
+          }).join('');
+          
+          listContainer.innerHTML = html;
+      }
+      
+      // 从历史记录复制文章
+      function copyArticleFromHistory(index) {
+          const record = articleHistory[index];
+          const text = record.content;
+          
+          navigator.clipboard.writeText(text).then(() => {
+              alert('✅ 文章已复制到剪贴板');
+          }).catch(err => {
+              console.error('复制失败:', err);
+              alert('复制失败，请手动选择文本复制');
+          });
+      }
+      
+      // 删除单篇文章
+      function deleteArticle(index) {
+          if (confirm('确定要删除这篇文章吗？')) {
+              articleHistory.splice(index, 1);
+              localStorage.setItem('articleHistory', JSON.stringify(articleHistory));
+              loadArticleHistory();
+              alert('✅ 文章已删除');
+          }
+      }
+      
+      // 导出所有文章
+      function exportAllArticles() {
+          if (articleHistory.length === 0) {
+              alert('没有文章可导出');
+              return;
+          }
+          
+          let exportText = '# AI智能单词学习系统 - 文章历史\n\n';
+          exportText += `导出时间：${new Date().toLocaleString('zh-CN')}\n`;
+          exportText += `文章总数：${articleHistory.length}\n\n`;
+          exportText += '=' .repeat(80) + '\n\n';
+          
+          articleHistory.forEach((record, index) => {
+              const date = new Date(record.date);
+              exportText += `## 文章 #${articleHistory.length - index}\n`;
+              exportText += `生成时间：${date.toLocaleString('zh-CN')}\n`;
+              exportText += `使用单词：${record.words.join(', ')}\n`;
+              if (record.prompt !== '默认提示词') {
+                  exportText += `提示词：${record.prompt}\n`;
+              }
+              exportText += '\n' + record.content + '\n\n';
+              exportText += '=' .repeat(80) + '\n\n';
+          });
+          
+          const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `文章历史_${new Date().toISOString().split('T')[0]}.txt`;
+          a.click();
+          URL.revokeObjectURL(url);
+          
+          alert('✅ 文章已导出');
+      }
+      
+      // 清空文章历史
+      function clearArticleHistory() {
+          if (confirm('确定要清空所有文章历史吗？此操作不可恢复！\n\n注意：这不会影响单词的"已用"标记。')) {
+              articleHistory = [];
+              localStorage.setItem('articleHistory', JSON.stringify(articleHistory));
+              loadArticleHistory();
+              alert('✅ 文章历史已清空');
+          }
+      }
+      
+      // ============ 图片记忆模式函数 ============
+      
+      // 开始图片记忆
+      function startImageMemory() {
+          const words = Object.values(vocabulary);
+          
+          if (words.length === 0) {
+              document.getElementById('imageMemContent').innerHTML = `
+                  <div class="error-msg">
+                      ❌ 词库为空，请先导入单词<br><br>
+                      <button class="btn btn-primary" onclick="switchTab('import', null)">前往导入单词</button>
+                  </div>
+              `;
+              return;
+          }
+          
+          // 按错误次数排序，优先显示错误多的单词
+          imageMemQueue = words.sort((a, b) => (b.errors || 0) - (a.errors || 0));
+          imageMemIndex = 0;
+          
+          showImageCard();
+      }
+      
+      // 显示图片卡片
+      function showImageCard() {
+          if (imageMemQueue.length === 0) {
+              document.getElementById('imageMemContent').innerHTML = `
+                  <div class="error-msg">
+                      ❌ 没有可用的单词<br><br>
+                      <button class="btn btn-primary" onclick="switchTab('import', null)">前往导入单词</button>
+                  </div>
+              `;
+              return;
+          }
+          
+          // 确保索引在有效范围内
+          if (imageMemIndex >= imageMemQueue.length) imageMemIndex = 0;
+          if (imageMemIndex < 0) imageMemIndex = imageMemQueue.length - 1;
+          
+          const currentWordObj = imageMemQueue[imageMemIndex];
+          const searchUrl = searchEngines[imageMemEngine].url + encodeURIComponent(currentWordObj.word);
+          
+          // 生成搜索引擎选择器按钮
+          const engineButtons = Object.keys(searchEngines).map(key => 
+              `<button class="engine-btn ${key === imageMemEngine ? 'active' : ''}" onclick="setImageEngine('${key}')">${searchEngines[key].name}</button>`
+          ).join('');
+          
+          document.getElementById('imageMemContent').innerHTML = `
+              <div class="image-card">
+                  <div class="image-counter">${imageMemIndex + 1} / ${imageMemQueue.length}</div>
+                  <h2>${currentWordObj.word}</h2>
+                  
+                  <div style="background: #fff3cd; padding: 12px; border-radius: 8px; margin: 15px 0; color: #856404; font-size: 14px;">
+                      💡 图片会自动在下方显示。如果无法显示（如Google），请点击"新窗口打开"
+                  </div>
+                  
+                  <div class="search-engine-selector">
+                      ${engineButtons}
+                  </div>
+                  
+                  <div class="iframe-container">
+                      <div class="iframe-overlay">
+                          <div class="info">🔍 ${searchEngines[imageMemEngine].name} 搜索结果</div>
+                          <div class="hint">
+                              向下滚动查看更多图片 | 
+                              <a href="#" onclick="openImageInNewTab('${searchUrl}'); return false;">新窗口打开</a>
+                          </div>
+                      </div>
+                      <iframe src="${searchUrl}" sandbox="allow-same-origin allow-scripts allow-popups" style="margin-top: 50px;"></iframe>
+                  </div>
+                  
+                  <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 14px; color: #1565c0;">
+                      ⌨️ <strong>快捷键：</strong>
+                      <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc; margin: 0 5px;">←</kbd> 上一个
+                      <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc; margin: 0 5px;">→</kbd> 下一个
+                      <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc; margin: 0 5px;">空格/Enter</kbd> 新窗口
+                      <kbd style="background: white; padding: 2px 6px; border-radius: 3px; border: 1px solid #ccc; margin: 0 5px;">R</kbd> 刷新
+                  </div>
+                  
+                  <div class="image-controls">
+                      <button class="btn btn-secondary" onclick="prevImageCard()">← 上一个</button>
+                      <button class="btn btn-success" onclick="showImageCard()">🔄 刷新</button>
+                      <button class="btn btn-primary" onclick="nextImageCard()">下一个 →</button>
+                  </div>
+                  
+                  <div style="margin-top: 15px; color: #6c757d; font-size: 14px;">
+                      ${currentWordObj.phrases && currentWordObj.phrases.length > 0 ? 
+                          `<p style="color: #28a745;">✅ 已生成词组</p>` : 
+                          `<p style="color: #ffc107;">⚠️ 尚未生成词组</p>`
+                      }
+                      <p style="margin-top: 5px;">错误次数: <strong style="color: #dc3545;">${currentWordObj.errors || 0}</strong> | 
+                      正确次数: <strong style="color: #28a745;">${currentWordObj.correct || 0}</strong></p>
+                  </div>
+              </div>
+          `;
+      }
+      
+      // 切换搜索引擎（图片记忆模式）
+      function setImageEngine(engine) {
+          imageMemEngine = engine;
+          localStorage.setItem('imageMemEngine', engine);
+          showImageCard();
+      }
+      
+      // 切换搜索关键词
+      function changeSearchTerm(term) {
+          window.currentSearchTerm = term;
+          console.log('切换搜索关键词:', term);
+          
+          // 只更新图片搜索部分，不切换单词
+          if (currentWord) {
+              const searchUrl = searchEngines[imageMemEngine].url + encodeURIComponent(term);
+              
+              // 更新iframe
+              const iframe = document.querySelector('.iframe-container iframe');
+              if (iframe) {
+                  iframe.src = searchUrl;
+              }
+              
+              // 更新关键词按钮状态
+              document.querySelectorAll('#imageSection .btn-secondary').forEach(btn => {
+                  const btnText = btn.textContent.trim();
+                  if (btnText.includes(term) || btnText === `📝 ${term}` || btnText === `💡 ${term}` || btnText === `🇨🇳 ${term}`) {
+                      btn.style.background = '#667eea';
+                      btn.style.color = 'white';
+                  } else {
+                      btn.style.background = '';
+                      btn.style.color = '';
+                  }
+              });
+              
+              // 更新overlay文本
+              const overlayInfo = document.querySelector('.iframe-overlay .info');
+              if (overlayInfo) {
+                  overlayInfo.textContent = `🔍 ${searchEngines[imageMemEngine].name} 搜索: ${term}`;
+              }
+              
+              // 更新新窗口打开链接
+              const newWindowLink = document.querySelector('.iframe-overlay .hint a');
+              if (newWindowLink) {
+                  newWindowLink.setAttribute('onclick', `openImageInNewTab('${searchUrl}'); return false;`);
+              }
+          }
+      }
+      
+      // 切换搜索引擎（刷词模式）
+      function setStudyImageEngine(engine) {
+          imageMemEngine = engine;
+          localStorage.setItem('imageMemEngine', engine);
+          
+          // 只更新图片部分，不切换单词
+          if (currentWord) {
+              const searchTerm = window.currentSearchTerm || currentWord.word;
+              const searchUrl = searchEngines[engine].url + encodeURIComponent(searchTerm);
+              
+              // 更新搜索引擎按钮状态
+              document.querySelectorAll('.engine-btn').forEach(btn => {
+                  btn.classList.remove('active');
+              });
+              document.querySelectorAll('.engine-btn').forEach(btn => {
+                  if (btn.getAttribute('onclick').includes(`'${engine}'`)) {
+                      btn.classList.add('active');
+                  }
+              });
+              
+              // 更新iframe和提示信息
+              const iframe = document.querySelector('.iframe-container iframe');
+              const overlayInfo = document.querySelector('.iframe-overlay .info');
+              
+              if (iframe) {
+                  iframe.src = searchUrl;
+              }
+              if (overlayInfo) {
+                  overlayInfo.textContent = `🔍 ${searchEngines[engine].name} 搜索: ${searchTerm}`;
+              }
+              
+              // 更新新窗口打开链接
+              const newWindowLink = document.querySelector('.iframe-overlay .hint a');
+              if (newWindowLink) {
+                  newWindowLink.setAttribute('onclick', `openImageInNewTab('${searchUrl}'); return false;`);
+              }
+          }
+      }
+      
+      // 在新标签页打开图片搜索
+      function openImageInNewTab(url) {
+          window.open(url, '_blank');
+      }
+      
+      // 折叠/展开图片区域
+      function toggleImageSection(button) {
+          const imageSection = document.getElementById('imageSection');
+          if (imageSection.style.display === 'none') {
+              imageSection.style.display = 'block';
+              button.textContent = '折叠图片';
+              button.style.background = '#6c757d';
+          } else {
+              imageSection.style.display = 'none';
+              button.textContent = '展开图片';
+              button.style.background = '#28a745';
+          }
+      }
+      
+      // 上一张卡片
+      function prevImageCard() {
+          imageMemIndex--;
+          showImageCard();
+      }
+      
+      // 下一张卡片
+      function nextImageCard() {
+          imageMemIndex++;
+          showImageCard();
+      }
+      
+      // 键盘快捷键（增强版，支持刷词模式图片记忆）
+      document.addEventListener('keydown', (e) => {
+          // 刷词模式快捷键
+          if (document.getElementById('study').classList.contains('active') && currentWord) {
+              // 数字键1-5切换搜索引擎
+              const engineKeys = ['google', 'bing', 'baidu', 'yandex', 'pinterest'];
+              if (e.key >= '1' && e.key <= '5') {
+                  e.preventDefault();
+                  const engineIndex = parseInt(e.key) - 1;
+                  if (engineKeys[engineIndex]) {
+                      setStudyImageEngine(engineKeys[engineIndex]);
+                  }
+              }
+              // 空格或Enter键在新窗口打开图片
+              if (e.key === ' ' || e.key === 'Enter') {
+                  // 检查是否聚焦在按钮上，如果是则不拦截
+                  if (document.activeElement.tagName !== 'BUTTON') {
+                      e.preventDefault();
+                      const searchUrl = searchEngines[imageMemEngine].url + encodeURIComponent(currentWord.word);
+                      openImageInNewTab(searchUrl);
+                  }
+              }
+          }
+      });
+  </script>
+</body>
+</html>
